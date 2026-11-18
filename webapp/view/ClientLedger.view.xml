@@ -88,6 +88,13 @@
 							</VBox>
 						</HBox>
 
+						<!-- Shown when the statement starts later than the month asked
+						     for, because the opening balance replaced everything before
+						     it. Without this the From dropdown looks like it was ignored. -->
+						<MessageStrip class="sapUiSmallMargin" width="auto" type="Information"
+							showIcon="true" visible="{ledgerModel>/clamped}"
+							text="{ledgerModel>/clampedText}"/>
+
 						<Panel width="auto" class="sapUiSmallMargin" accessibleRole="Region"
 							visible="{= !!${ledgerModel>/client} }">
 							<headerToolbar>
@@ -112,8 +119,42 @@
 							</content>
 						</Panel>
 
+						<!-- Only for a range. A single month is already fully described
+						     by the figures above, so a one-line table would just repeat
+						     them. Each month opens on what the month before it closed. -->
+						<Table id="idMonthTable" class="sapUiSmallMargin sapUiSizeCompact" inset="false"
+							width="auto" fixedLayout="false" items="{ledgerModel>/months}"
+							visible="{ledgerModel>/hasMonths}">
+							<headerToolbar>
+								<OverflowToolbar>
+									<Title text="Month by Month"/>
+								</OverflowToolbar>
+							</headerToolbar>
+							<columns>
+								<Column width="10rem"><Label text="Month"/></Column>
+								<Column width="10rem" hAlign="End"><Label text="OD"/></Column>
+								<Column width="10rem" hAlign="End"><Label text="Billed"/></Column>
+								<Column width="10rem" hAlign="End"><Label text="Paid"/></Column>
+								<Column width="9rem" hAlign="End"><Label text="Less"/></Column>
+								<Column width="11rem" hAlign="End"><Label text="Balance"/></Column>
+							</columns>
+							<items>
+								<ColumnListItem>
+									<cells>
+										<Text text="{ledgerModel>label}"/>
+										<Text text="{ledgerModel>odText}"/>
+										<Text text="{ledgerModel>billedText}"/>
+										<Text text="{ledgerModel>paidText}"/>
+										<Text text="{ledgerModel>writtenOffText}"/>
+										<ObjectStatus text="{ledgerModel>balanceText}"
+											state="{ledgerModel>balanceState}"/>
+									</cells>
+								</ColumnListItem>
+							</items>
+						</Table>
+
 						<Table id="idPaymentTable" class="sapUiSmallMargin sapUiSizeCompact" inset="false"
-							fixedLayout="false" items="{ledgerModel>/payments}">
+							width="auto" fixedLayout="false" items="{ledgerModel>/payments}">
 							<headerToolbar>
 								<OverflowToolbar>
 									<Title text="{ledgerModel>/paymentsTitle}"/>
@@ -173,7 +214,7 @@
 							</VBox>
 						</HBox>
 						<Table id="idBalanceTable" class="sapUiSmallMargin sapUiSizeCompact" inset="false"
-							fixedLayout="false" growing="true" growingThreshold="50"
+							width="auto" fixedLayout="false" growing="true" growingThreshold="50"
 							items="{balanceModel>/visible}">
 							<headerToolbar>
 								<OverflowToolbar>

@@ -1,0 +1,144 @@
+<mvc:View xmlns:core="sap.ui.core" xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m"
+	controllerName="Hisab.Hisab.controller.ExpenseSearch"
+	xmlns:html="http://www.w3.org/1999/xhtml">
+	<Page showNavButton="true" navButtonPress="onpressBack">
+		<customHeader>
+			<Bar>
+				<contentLeft>
+					<Button icon="sap-icon://nav-back" press="onpressBack"/>
+				</contentLeft>
+				<contentMiddle>
+					<Title text="Search Expenses"/>
+				</contentMiddle>
+				<contentRight>
+					<Button text="Print" icon="sap-icon://print" type="Accept" press="onPrint"/>
+				</contentRight>
+			</Bar>
+		</customHeader>
+		<content>
+			<!-- Nearly every expense is filed under Others with the description
+			     typed into the remark, so the text box is the main tool here and
+			     the category list only narrows coarsely. -->
+			<HBox class="sapUiSmallMargin" alignItems="End" wrapping="Wrap">
+				<VBox class="sapUiSmallMarginEnd">
+					<Label text="From" design="Bold"/>
+					<DatePicker id="idFrom" width="10rem" displayFormat="dd-MM-yyyy"
+						valueFormat="yyyy-MM-dd"/>
+				</VBox>
+				<VBox class="sapUiSmallMarginEnd">
+					<Label text="To" design="Bold"/>
+					<DatePicker id="idTo" width="10rem" displayFormat="dd-MM-yyyy"
+						valueFormat="yyyy-MM-dd"/>
+				</VBox>
+				<VBox class="sapUiSmallMarginEnd">
+					<Label text="Search text" design="Bold"/>
+					<Input id="idText" width="16rem" placeholder="e.g. v-belt, plumber, Bablu"
+						submit="onSearch"/>
+				</VBox>
+				<VBox class="sapUiSmallMarginEnd">
+					<Label text="Type" design="Bold"/>
+					<Select id="idDirection" width="11rem" change="onDirectionChange">
+						<core:Item key="debit" text="Debit (money out)"/>
+						<core:Item key="credit" text="Credit (money in)"/>
+						<core:Item key="writeoff" text="Write off / Less"/>
+						<core:Item key="all" text="Everything"/>
+					</Select>
+				</VBox>
+				<VBox class="sapUiSmallMarginEnd">
+					<Label text="Category" design="Bold"/>
+					<Select id="idCategory" width="13rem" items="{catModel>/items}">
+						<core:Item key="{catModel>key}" text="{catModel>label}"/>
+					</Select>
+				</VBox>
+				<!-- Spellings in the day book are not consistent, so the search
+				     forgives them by default. This turns that off for when you
+				     know exactly what was typed. -->
+				<VBox class="sapUiSmallMarginEnd">
+					<Label text=" "/>
+					<CheckBox id="idExact" text="Exact match"/>
+				</VBox>
+				<VBox>
+					<Label text=" "/>
+					<Button text="Search" type="Emphasized" icon="sap-icon://search" press="onSearch"/>
+				</VBox>
+			</HBox>
+
+			<HBox class="sapUiSmallMarginBegin sapUiSmallMarginEnd" wrapping="Wrap"
+				visible="{= !!${resultModel>/searched} }">
+				<ObjectStatus title="Entries" text="{resultModel>/countText}"
+					class="sapUiMediumMarginEnd"/>
+				<ObjectStatus title="Total" text="{resultModel>/totalText}" state="Error"
+					class="sapUiMediumMarginEnd"/>
+				<ObjectStatus title="Showing" text="{resultModel>/truncatedText}" state="Warning"
+					visible="{resultModel>/truncated}"/>
+			</HBox>
+
+			<!-- A breakdown by category, so a wide search still says where the
+			     money went before you read a single row. -->
+			<Table id="idCatTable" class="sapUiSmallMargin sapUiSizeCompact" inset="false"
+				width="auto" fixedLayout="false" items="{resultModel>/byCategory}"
+				visible="{resultModel>/hasCategories}">
+				<headerToolbar>
+					<OverflowToolbar>
+						<Title text="By Category"/>
+					</OverflowToolbar>
+				</headerToolbar>
+				<columns>
+					<Column><Label text="Category"/></Column>
+					<Column width="8rem" hAlign="End"><Label text="Entries"/></Column>
+					<Column width="12rem" hAlign="End"><Label text="Total"/></Column>
+				</columns>
+				<items>
+					<ColumnListItem>
+						<cells>
+							<Text text="{resultModel>categoryLabel}"/>
+							<Text text="{resultModel>count}"/>
+							<Text text="{resultModel>totalText}"/>
+						</cells>
+					</ColumnListItem>
+				</items>
+			</Table>
+
+			<Table id="idRowTable" class="sapUiSmallMargin sapUiSizeCompact" inset="false"
+				width="auto" fixedLayout="false" growing="true" growingThreshold="100"
+				items="{resultModel>/rows}">
+				<headerToolbar>
+					<OverflowToolbar>
+						<Title id="idRowTitle" text="Entries"/>
+						<ToolbarSpacer/>
+						<Button icon="sap-icon://sort" text="Sort" press="onSort"/>
+					</OverflowToolbar>
+				</headerToolbar>
+				<columns>
+					<Column width="7rem"><Label text="Date"/></Column>
+					<Column width="11rem"><Label text="Category"/></Column>
+					<Column><Label text="Remark"/></Column>
+					<!-- How close the spelling was. Only worth a column when the
+					     search was forgiving, and it says so plainly rather than
+					     leaving a loose hit looking like a certain one. -->
+					<Column width="6rem" visible="{resultModel>/fuzzy}">
+						<Label text="Match"/>
+					</Column>
+					<Column width="10rem" hAlign="End"><Label text="Amount"/></Column>
+					<Column width="5rem" hAlign="Center"><Label text=""/></Column>
+				</columns>
+				<items>
+					<ColumnListItem highlight="{resultModel>highlight}">
+						<cells>
+							<Text text="{resultModel>dateText}"/>
+							<Text text="{resultModel>categoryLabel}"/>
+							<Text text="{resultModel>details}"/>
+							<ObjectStatus text="{resultModel>matchText}"
+								state="{resultModel>matchState}"/>
+							<Text text="{resultModel>amountText}"/>
+							<!-- Opens the day this entry sits on, which is the only
+							     place a day-book row can be edited. -->
+							<Button icon="sap-icon://action" type="Transparent"
+								tooltip="Open this day in Daily Khata" press="onOpenDay"/>
+						</cells>
+					</ColumnListItem>
+				</items>
+			</Table>
+		</content>
+	</Page>
+</mvc:View>

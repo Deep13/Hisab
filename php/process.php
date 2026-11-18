@@ -47,6 +47,7 @@ $allowedMethods = [
     'setNoticesEnabled',
     'getOldData',
     'getDailyKhata',
+    'searchKhataEntries',
     'saveKhataEntry',
     'deleteKhataEntry',
     'getKhataOpening',
@@ -2071,17 +2072,42 @@ function getClientLedger() {
     // No opening row means the balance was maintained as zero, so the ledger
     // still starts at the sheet's as-of date - it does not reopen the history.
     $opening = 0.0;
+    $openingDate = '';
     $cutoff = clientOpeningCutoff($conn);
     if (isset($openings[$key])) {
         $opening = $openings[$key]["amount"];
         $cutoff = $openings[$key]["cutoff"];
+        $openingDate = $openings[$key]["as_of_date"];
     }
 
-    // OD is what was owed walking into the first month of the period, so the
-    // cut-off is judged against that end. Start earlier than the cut-off and
-    // the opening figure has not been struck yet, so it cannot be applied.
+    // The opening figure stands in for everything owed before the day it was
+    // struck, so there is no history left to show before that day and the
+    // statement cannot start earlier. It used to drop the opening and re-add
+    // the raw transactions instead, which made the closing balance for one and
+    // the same month depend on where the range began - Nov 2026 came out as
+    // 10,078 starting from August and 81,944 starting from 2021. Starting at
+    // the cut-off at the earliest, the closing balance is always
+    // opening + everything since, whatever the From month.
+    $requestedFromMonth = $fromMonth;
+    $requestedFromYear = $fromYear;
+    $clamped = false;
     if ($from < $cutoff) {
-        $opening = 0.0;
+        $from = $cutoff;
+        $fromYear = intdiv($cutoff, 100);
+        $fromMonth = $cutoff % 100;
+        $clamped = true;
+    }
+
+    // The whole range asked for sits before the opening was struck, so there
+    // is genuinely nothing to report rather than a statement full of zeroes.
+    if ($from > $selected) {
+        return json_encode([
+            "status" => "failed",
+            "error" => "Balances for " . $client . " start from "
+                . date("d-m-Y", strtotime($openingDate ?: ($fromYear . '-' . $fromMonth . '-01')))
+                . ". Pick a To month of " . date("M Y", mktime(0, 0, 0, $fromMonth, 1, $fromYear))
+                . " or later.",
+        ]);
     }
 
     $billedBefore = 0.0;
@@ -2090,6 +2116,25 @@ function getClientLedger() {
     $paid = 0.0;
     $writtenOff = 0.0;
     $writtenOffBefore = 0.0;
+
+    // Every month in the range, in order, so a multi-month statement can be
+    // broken down month by month. Built from the range rather than from the
+    // data, so a month with no activity still appears and carries its balance
+    // forward instead of silently dropping out of the sequence.
+    $periods = [];
+    $byPeriod = [];
+    $walkYear = $fromYear;
+    $walkMonth = $fromMonth;
+    while ($walkYear * 100 + $walkMonth <= $selected) {
+        $period = $walkYear * 100 + $walkMonth;
+        $periods[] = $period;
+        $byPeriod[$period] = ["billed" => 0.0, "paid" => 0.0, "writtenOff" => 0.0];
+        $walkMonth++;
+        if ($walkMonth > 12) {
+            $walkMonth = 1;
+            $walkYear++;
+        }
+    }
 
     $stmt = $conn->prepare(
         "SELECT year, month, COALESCE(SUM(total), 0) AS billed
@@ -2108,6 +2153,9 @@ function getClientLedger() {
         if ($period >= $from) {
             // The period asked for always reports its own billing, cut-off or not.
             $billed += (float)$row["billed"];
+            if (isset($byPeriod[$period])) {
+                $byPeriod[$period]["billed"] += (float)$row["billed"];
+            }
         } elseif ($period >= $cutoff) {
             // Anything before the cut-off is already inside the opening figure.
             $billedBefore += (float)$row["billed"];
@@ -2140,6 +2188,9 @@ function getClientLedger() {
             $value = (float)$row["amount"];
             if ($bInPeriod) {
                 if ($bWriteoff) { $writtenOff += $value; } else { $paid += $value; }
+                if (isset($byPeriod[$period])) {
+                    $byPeriod[$period][$bWriteoff ? "writtenOff" : "paid"] += $value;
+                }
             } elseif ($period >= $cutoff) {
                 if ($bWriteoff) { $writtenOffBefore += $value; } else { $paidBefore += $value; }
             }
@@ -2161,6 +2212,26 @@ function getClientLedger() {
 
     $od = $opening + $billedBefore - $paidBefore - $writtenOffBefore;
 
+    // One line per month, each opening on the month before it closed. The last
+    // month's closing figure is the period balance, so the breakdown and the
+    // totals above it can never disagree.
+    $months = [];
+    $running = $od;
+    foreach ($periods as $period) {
+        $closing = $running + $byPeriod[$period]["billed"]
+            - $byPeriod[$period]["paid"] - $byPeriod[$period]["writtenOff"];
+        $months[] = [
+            "month" => $period % 100,
+            "year" => intdiv($period, 100),
+            "od" => $running,
+            "billed" => $byPeriod[$period]["billed"],
+            "paid" => $byPeriod[$period]["paid"],
+            "writtenOff" => $byPeriod[$period]["writtenOff"],
+            "balance" => $closing,
+        ];
+        $running = $closing;
+    }
+
     return json_encode([
         "status" => "success",
         "client" => $client,
@@ -2168,12 +2239,19 @@ function getClientLedger() {
         "year" => $year,
         "fromMonth" => $fromMonth,
         "fromYear" => $fromYear,
+        // What was asked for, so the page can say why the statement starts
+        // later than the From month the user chose.
+        "requestedFromMonth" => $requestedFromMonth,
+        "requestedFromYear" => $requestedFromYear,
+        "clamped" => $clamped,
+        "openingDate" => $openingDate,
         "opening" => $opening,
         "od" => $od,
         "billed" => $billed,
         "paid" => $paid,
         "writtenOff" => $writtenOff,
         "balance" => $od + $billed - $paid - $writtenOff,
+        "months" => $months,
         "payments" => $payments,
     ]);
 }
@@ -2525,6 +2603,311 @@ function deleteNotice() {
         return json_encode(["status" => "success"]);
     }
     return json_encode(["status" => "failed", "error" => "Could not delete notice"]);
+}
+
+/**
+ * Folds a word down to the shape it sounds like, so the several spellings of
+ * one thing collapse onto each other.
+ *
+ * The day book is Hinglish typed by hand at speed, and the same man is entered
+ * as rameshwar, ramishwar and ramiswar on different days. The rules below are
+ * the ones that earn their place against this data: an `h` after a consonant
+ * marks aspiration and carries no meaning of its own (bhussi/bhusi), w and v
+ * are the same sound (welding/belding is one letter out once folded), and
+ * doubled letters are noise (ranjeet/ranjit).
+ */
+function khataFold($word) {
+    $word = preg_replace('/[^a-z0-9]+/', '', mb_strtolower(trim((string)$word)));
+    if ($word === '') {
+        return '';
+    }
+    // Aspiration: bh, ch, dh, gh, jh, kh, ph, sh, th, zh all lose the h.
+    $word = preg_replace('/([bcdgjkpstz])h/', '$1', $word);
+    $word = str_replace(['w', 'z', 'x', 'q'], ['v', 'j', 'ks', 'k'], $word);
+    $word = str_replace(['ee', 'oo', 'ai', 'au', 'ou', 'y'], ['i', 'u', 'e', 'o', 'u', 'i'], $word);
+    // Doubles last, so the substitutions above can create them and still fold.
+    $word = preg_replace('/(.)\1+/', '$1', $word);
+    return $word;
+}
+
+/** Splits text into folded words, dropping anything that folds to nothing. */
+function khataFoldTokens($text) {
+    $out = [];
+    foreach (preg_split('/[^A-Za-z0-9]+/', (string)$text) as $part) {
+        $folded = khataFold($part);
+        if ($folded !== '') {
+            $out[] = $folded;
+        }
+    }
+    return $out;
+}
+
+/**
+ * How alike two folded words are, 0 to 1.
+ *
+ * Edit distance alone counts a swapped pair of letters as two mistakes, which
+ * wrongly sinks gajendra against gajendar, so the longest-common-run measure is
+ * taken alongside it and the kinder of the two wins. A word sitting whole
+ * inside another is a strong match that neither measure scores properly, so it
+ * is floored - but only from three letters up, or "da" would match everything.
+ */
+function khataWordSimilarity($a, $b) {
+    if ($a === '' || $b === '') {
+        return 0.0;
+    }
+    if ($a === $b) {
+        return 1.0;
+    }
+
+    $longest = max(strlen($a), strlen($b));
+    $byDistance = 1.0 - (levenshtein($a, $b) / $longest);
+
+    similar_text($a, $b, $percent);
+    $byRun = $percent / 100.0;
+
+    $score = max($byDistance, $byRun);
+
+    // One word sitting whole inside the other is a strong match that neither
+    // measure scores properly - "service" inside "serviceing". It only counts
+    // when the shorter word is most of the longer one, though: "ram" is inside
+    // "rameshwar" and "v" is inside "welding", and treating those as near
+    // matches brought back half the day book.
+    $shorter = min(strlen($a), strlen($b));
+    if ($shorter >= 3 && $shorter / $longest >= 0.6
+        && (strpos($b, $a) !== false || strpos($a, $b) !== false)) {
+        $score = max($score, 0.9);
+    }
+    return $score;
+}
+
+/**
+ * Scores one entry against the words searched for.
+ *
+ * Every word searched for has to find something, so "bablu medicine" does not
+ * come back with every bablu row; the average then says how good the match was
+ * overall. The whole entry joined up is offered as one more candidate word, so
+ * "natbolt" still finds "nat bolt".
+ */
+function khataMatchScore($aQueryWords, $aRowWords, $sRowJoined) {
+    if (!$aQueryWords) {
+        return 0.0;
+    }
+    $candidates = $aRowWords;
+    if ($sRowJoined !== '') {
+        $candidates[] = $sRowJoined;
+    }
+    if (!$candidates) {
+        return 0.0;
+    }
+
+    $total = 0.0;
+    $worst = 1.0;
+    foreach ($aQueryWords as $queryWord) {
+        $best = 0.0;
+        foreach ($candidates as $candidate) {
+            $sim = khataWordSimilarity($queryWord, $candidate);
+            if ($sim > $best) {
+                $best = $sim;
+                if ($best >= 1.0) {
+                    break;
+                }
+            }
+        }
+        $total += $best;
+        $worst = min($worst, $best);
+    }
+
+    // One word finding nothing sinks the entry however well the others did.
+    if ($worst < 0.60) {
+        return 0.0;
+    }
+    return $total / count($aQueryWords);
+}
+
+/**
+ * Finds day-book entries across a date range.
+ *
+ * The day book is entered one day at a time, so there was no way to answer
+ * "when did I last buy a V-belt" short of clicking back through every day.
+ * Almost every expense is filed under the `other` category with the real
+ * description typed into the note, so the text match is the part that does the
+ * work here and the category filter is only a coarse narrowing.
+ *
+ * The text match is deliberately forgiving, because the spellings are not
+ * consistent and never will be - see khataFold. Exact hits still rank first,
+ * and every row carries how close it was, so a loose match is never mistaken
+ * for a certain one.
+ *
+ * Machine expenses are deliberately not included: they live in the `service`
+ * table and have their own report.
+ */
+function searchKhataEntries() {
+    $conn = getDbConnection();
+    $obj = getPostData();
+
+    $from = trim((string)($obj->fromDate ?? ''));
+    $to = trim((string)($obj->toDate ?? ''));
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $from) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $to)) {
+        return json_encode(["status" => "failed", "error" => "A valid From and To date are required"]);
+    }
+    if ($from > $to) {
+        return json_encode(["status" => "failed", "error" => "The From date cannot be later than the To date"]);
+    }
+
+    $direction = (string)($obj->direction ?? 'debit');
+    $category = trim((string)($obj->category ?? ''));
+    $text = trim((string)($obj->text ?? ''));
+    $exactOnly = !empty($obj->exact);
+
+    $where = ["entry_date BETWEEN ? AND ?"];
+    $types = "ss";
+    $args = [$from, $to];
+
+    // Anything other than the three real directions means "no filter", so the
+    // caller can ask for everything without a special value.
+    if (in_array($direction, ["credit", "debit", "writeoff"], true)) {
+        $where[] = "direction = ?";
+        $types .= "s";
+        $args[] = $direction;
+    }
+    if ($category !== '') {
+        $where[] = "category = ?";
+        $types .= "s";
+        $args[] = $category;
+    }
+
+    // An exact search can be left to the database, which is both faster and
+    // what someone who ticked Exact match asked for.
+    if ($text !== '' && $exactOnly) {
+        $like = '%' . addcslashes($text, '%_\\') . '%';
+        // The category too, or typing "v-belt" would find nothing: those rows
+        // carry the category v_belt and a note about which belt it was.
+        $catLike = '%' . addcslashes(str_replace([' ', '-'], '_', $text), '%\\') . '%';
+        $where[] = "(note LIKE ? OR client LIKE ? OR labour LIKE ? OR category LIKE ?)";
+        $types .= "ssss";
+        $args[] = $like;
+        $args[] = $like;
+        $args[] = $like;
+        $args[] = $catLike;
+    }
+    $clause = implode(" AND ", $where);
+
+    $limit = 1000;
+    $bFuzzy = ($text !== '' && !$exactOnly);
+
+    // Folding happens in PHP, so the candidate rows have to be read out. That
+    // is fine for a day book but would not be for an unbounded table, so a
+    // range too wide to fold says so instead of stalling the browser.
+    if ($bFuzzy) {
+        $stmt = @$conn->prepare("SELECT COUNT(*) AS n FROM daily_khata WHERE $clause");
+        if ($stmt) {
+            $stmt->bind_param($types, ...$args);
+            $stmt->execute();
+            $row = $stmt->get_result()->fetch_assoc();
+            if ((int)$row["n"] > 30000) {
+                return json_encode([
+                    "status" => "failed",
+                    "error" => "That date range is too wide to search by spelling. Narrow the dates, or tick Exact match.",
+                ]);
+            }
+        }
+    }
+
+    $sql = "SELECT id, entry_date, direction, category, client, labour, note, amount
+            FROM daily_khata WHERE $clause
+            ORDER BY entry_date DESC, id DESC";
+    if (!$bFuzzy) {
+        $sql .= " LIMIT $limit";
+    }
+    $stmt = @$conn->prepare($sql);
+    if (!$stmt) {
+        return json_encode(["status" => "failed", "error" => "Could not search the day book"]);
+    }
+    $stmt->bind_param($types, ...$args);
+    $stmt->execute();
+    $result = $stmt->get_result();
+
+    $aQueryWords = $bFuzzy ? khataFoldTokens($text) : [];
+    $sNeedle = mb_strtolower($text);
+    $matched = [];
+    while ($row = $result->fetch_assoc()) {
+        $entry = [
+            "id" => (int)$row["id"],
+            "date" => $row["entry_date"],
+            "direction" => $row["direction"],
+            "category" => $row["category"],
+            "client" => $row["client"],
+            "labour" => $row["labour"],
+            "note" => $row["note"],
+            "amount" => (float)$row["amount"],
+            "score" => 1.0,
+        ];
+
+        if ($bFuzzy) {
+            // The category joins the searchable text, so "v-belt" finds the
+            // v_belt rows whatever their note happens to say.
+            $haystack = trim($row["note"] . ' ' . $row["client"] . ' '
+                . $row["labour"] . ' ' . str_replace('_', ' ', $row["category"]));
+            if ($sNeedle !== '' && mb_strpos(mb_strtolower($haystack), $sNeedle) !== false) {
+                $entry["score"] = 1.0;
+            } else {
+                $words = khataFoldTokens($haystack);
+                $entry["score"] = khataMatchScore($aQueryWords, $words, implode('', $words));
+                if ($entry["score"] < 0.78) {
+                    continue;
+                }
+            }
+        }
+        $matched[] = $entry;
+    }
+
+    if ($bFuzzy) {
+        // Closest first, and the newest of an equally good set first, so the
+        // certain hits are never buried under the forgiving ones.
+        usort($matched, function ($a, $b) {
+            if ($a["score"] !== $b["score"]) {
+                return $b["score"] <=> $a["score"];
+            }
+            return strcmp($b["date"], $a["date"]);
+        });
+    }
+
+    // Totals cover every match, while the list below is capped. A capped list
+    // with a matching total would understate the real spend.
+    $count = count($matched);
+    $total = 0.0;
+    $byCategory = [];
+    foreach ($matched as $entry) {
+        $total += $entry["amount"];
+        $cat = $entry["category"];
+        if (!isset($byCategory[$cat])) {
+            $byCategory[$cat] = ["category" => $cat, "count" => 0, "total" => 0.0];
+        }
+        $byCategory[$cat]["count"]++;
+        $byCategory[$cat]["total"] += $entry["amount"];
+    }
+    $byCategory = array_values($byCategory);
+    // Biggest spend first: that is the line worth looking at.
+    usort($byCategory, function ($a, $b) {
+        return $b["total"] <=> $a["total"];
+    });
+
+    $rows = array_slice($matched, 0, $limit);
+    foreach ($rows as $i => $entry) {
+        $rows[$i]["score"] = round($entry["score"], 3);
+    }
+
+    return json_encode([
+        "status" => "success",
+        "fromDate" => $from,
+        "toDate" => $to,
+        "fuzzy" => $bFuzzy,
+        "count" => $count,
+        "total" => $total,
+        "truncated" => $count > count($rows),
+        "byCategory" => $byCategory,
+        "rows" => $rows,
+    ]);
 }
 
 ?>

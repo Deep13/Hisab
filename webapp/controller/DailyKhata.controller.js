@@ -50,8 +50,15 @@ sap.ui.define(
           .attachPatternMatched(this._handleRouteMatched, this);
       },
 
-      _handleRouteMatched: function () {
-        if (!this.byId("idKhataDate").getValue()) {
+      _handleRouteMatched: function (oEvent) {
+        // Expense Search sends the date of the entry that was found, so the
+        // day it belongs to opens ready to edit. Any other arrival keeps
+        // whichever day was last on screen.
+        var oArgs = (oEvent && oEvent.getParameter("arguments")) || {};
+        var sDate = (oArgs["?query"] || {}).date;
+        if (/^\d{4}-\d{2}-\d{2}$/.test(sDate || "")) {
+          this.byId("idKhataDate").setValue(sDate);
+        } else if (!this.byId("idKhataDate").getValue()) {
           this.byId("idKhataDate").setValue(toIsoDate(new Date()));
         }
         this._loadClients();
@@ -66,6 +73,10 @@ sap.ui.define(
 
       onOpeningBalances: function () {
         this.oRouter.navTo("OpeningBalance");
+      },
+
+      onSearchExpenses: function () {
+        this.oRouter.navTo("ExpenseSearch");
       },
 
       onDateChange: function () {

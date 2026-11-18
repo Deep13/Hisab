@@ -11,6 +11,8 @@
 					<Title text="Daily Khata"/>
 				</contentMiddle>
 				<contentRight>
+					<Button text="Search Expenses" icon="sap-icon://search" press="onSearchExpenses"
+						class="sapUiTinyMarginEnd"/>
 					<Button text="Opening Balances" icon="sap-icon://initiative" press="onOpeningBalances"
 						class="sapUiTinyMarginEnd"/>
 					<Button text="Print" icon="sap-icon://print" type="Accept" press="onPrintDay"/>

@@ -183,7 +183,7 @@
         },
         {
           "name": "DailyKhata",
-          "pattern": "DailyKhata",
+          "pattern": "DailyKhata:?query:",
           "target": "DailyKhata"
         },
         {
@@ -195,6 +195,11 @@
           "name": "ClientLedger",
           "pattern": "ClientLedger",
           "target": "ClientLedger"
+        },
+        {
+          "name": "ExpenseSearch",
+          "pattern": "ExpenseSearch",
+          "target": "ExpenseSearch"
         }
       ],
       "targets": {
@@ -302,6 +307,11 @@
           "viewType": "XML",
           "transition": "slide",
           "viewName": "ClientLedger"
+        },
+        "ExpenseSearch": {
+          "viewType": "XML",
+          "transition": "slide",
+          "viewName": "ExpenseSearch"
         }
       }
     }

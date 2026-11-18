@@ -21,6 +21,12 @@ sap.ui.define(
       return (parseFloat(n) || 0).toLocaleString("en-IN");
     }
 
+    // dd-MM-yyyy, matching how dates are shown everywhere else on screen.
+    function displayDate(sIso) {
+      var a = String(sIso || "").split("-");
+      return a.length === 3 ? a[2] + "-" + a[1] + "-" + a[0] : sIso;
+    }
+
     // A negative balance means the client has paid ahead.
     function balanceState(n) {
       if (n > 0) { return "Error"; }
@@ -155,9 +161,32 @@ sap.ui.define(
           return p;
         });
 
+        res.months = (res.months || []).map(function (m) {
+          m.label = MONTH_NAMES[m.month - 1] + " " + m.year;
+          m.odText = money(m.od);
+          m.billedText = money(m.billed);
+          m.paidText = money(m.paid);
+          m.writtenOffText = money(m.writtenOff);
+          m.balanceText = money(m.balance);
+          m.balanceState = balanceState(m.balance);
+          return m;
+        });
+        // A single month needs no breakdown: the figures above already say it.
+        res.hasMonths = res.months.length > 1;
+
         var sFrom = MONTH_NAMES[res.fromMonth - 1] + " " + res.fromYear;
         var sTo = MONTH_NAMES[res.month - 1] + " " + res.year;
         res.periodLabel = sFrom === sTo ? sTo : sFrom + "  to  " + sTo;
+
+        // The opening balance stands in for everything before the day it was
+        // struck, so a statement cannot begin earlier than that.
+        if (res.clamped) {
+          var sAsked = MONTH_NAMES[res.requestedFromMonth - 1] + " " + res.requestedFromYear;
+          res.clampedText = "This client's opening balance was set as at "
+            + displayDate(res.openingDate) + ", and it already covers everything before "
+            + "that day. The statement therefore starts at " + sFrom
+            + " rather than " + sAsked + ".";
+        }
         res.paymentsTitle = "Payments & Write-offs (" + res.payments.length + ")";
         res.odText = money(res.od);
         res.odState = balanceState(res.od);
@@ -362,6 +391,19 @@ sap.ui.define(
             + '</td><td class="num">' + d.paidText + '</td><td class="num">' + d.writtenOffText
             + '</td><td class="num">' + d.balanceText + '</td></tr>';
           html += '</table>';
+
+          if (d.hasMonths) {
+            html += '<h2 style="text-align:left;margin:18px 0 8px">Month by Month</h2>';
+            html += '<table><tr><th>Month</th><th class="num">OD</th><th class="num">Billed</th>'
+              + '<th class="num">Paid</th><th class="num">Less</th><th class="num">Balance</th></tr>';
+            d.months.forEach(function (m) {
+              html += '<tr><td>' + esc(m.label) + '</td><td class="num">' + m.odText
+                + '</td><td class="num">' + m.billedText + '</td><td class="num">' + m.paidText
+                + '</td><td class="num">' + m.writtenOffText
+                + '</td><td class="num">' + m.balanceText + '</td></tr>';
+            });
+            html += '</table>';
+          }
 
           html += '<h2 style="text-align:left;margin:18px 0 8px">' + esc(d.paymentsTitle) + '</h2>';
           html += '<table><tr><th>Date</th><th>Type</th><th>Remark</th><th class="num">Amount</th></tr>';

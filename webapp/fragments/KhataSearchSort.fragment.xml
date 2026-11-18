@@ -1,0 +1,12 @@
+<core:FragmentDefinition xmlns="sap.m" xmlns:core="sap.ui.core">
+	<ViewSettingsDialog id="idKhataSearchSortDialog" sortDescending="true"
+		confirm="onSortConfirm">
+		<sortItems>
+			<ViewSettingsItem key="score" text="Closest match" selected="true" />
+			<ViewSettingsItem key="date" text="Date" />
+			<ViewSettingsItem key="amount" text="Amount" />
+			<ViewSettingsItem key="categoryLabel" text="Category" />
+			<ViewSettingsItem key="details" text="Remark" />
+		</sortItems>
+	</ViewSettingsDialog>
+</core:FragmentDefinition>
