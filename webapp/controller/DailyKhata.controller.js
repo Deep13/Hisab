@@ -412,9 +412,12 @@ sap.ui.define(
         oModel.setData(oData);
       },
 
-      onEntryOfficeChange: function (oEvent) {
-        var sOffice = oEvent.getParameter("selectedItem")
-          ? oEvent.getParameter("selectedItem").getKey() : "";
+      // A ComboBox change carries no selectedItem - that is a Select - so the
+      // office is read off the control itself. Typing something that matches
+      // no office leaves the key empty, which shows every machine again.
+      onEntryOfficeChange: function () {
+        var oOffice = this.byId("idEntryOffice");
+        var sOffice = oOffice ? oOffice.getSelectedKey() : "";
         this.getView().getModel("entryModel").setProperty("/machineName", "");
         this._filterMachines(sOffice);
       },
