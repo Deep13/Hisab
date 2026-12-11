@@ -134,14 +134,33 @@ sap.ui.define(
 
         var mClients = {};
         var mFactories = {};
-        (res.billing || []).forEach(function (b) {
-          var sKey = String(b.client).trim().toLowerCase();
+        function party(sName) {
+          var sKey = String(sName).trim().toLowerCase();
           if (!mClients[sKey]) {
-            mClients[sKey] = { partyName: b.client, offices: {}, priorByCc: {}, current: 0 };
+            mClients[sKey] = {
+              partyName: String(sName).trim(),
+              offices: {},
+              priorByCc: {},
+              current: 0
+            };
           }
-          mClients[sKey].offices[b.cc] = (mClients[sKey].offices[b.cc] || 0) + money(b.current);
-          mClients[sKey].current += money(b.current);
+          return mClients[sKey];
+        }
+
+        (res.billing || []).forEach(function (b) {
+          var oParty = party(b.client);
+          oParty.offices[b.cc] = (oParty.offices[b.cc] || 0) + money(b.current);
+          oParty.current += money(b.current);
           mFactories[b.cc] = true;
+        });
+
+        // Everyone carrying a balance belongs here, worked this month or not.
+        // The slip is the collection sheet, and a party who has gone quiet is
+        // precisely the one at risk of being forgotten. It used to be built
+        // from the month's billing alone, so December 2026 listed 12 parties
+        // out of 145 and left 14 lakh of dues off the sheet entirely.
+        (res.balances || []).forEach(function (b) {
+          party(b.client);
         });
 
         // What each factory billed this party in earlier months. Only the
@@ -149,13 +168,22 @@ sap.ui.define(
         // balance and the payments cannot - so these columns are shown for
         // information and the real OD is still carried once per party.
         (res.priorBilling || []).forEach(function (b) {
-          var sKey = String(b.client).trim().toLowerCase();
-          if (!mClients[sKey]) {
-            return;
-          }
-          mClients[sKey].priorByCc[b.cc] =
-            (mClients[sKey].priorByCc[b.cc] || 0) + money(b.billedBefore);
+          var oParty = party(b.client);
+          oParty.priorByCc[b.cc] =
+            (oParty.priorByCc[b.cc] || 0) + money(b.billedBefore);
           mFactories[b.cc] = true;
+        });
+
+        // The factory each party last worked at, reaching back past the
+        // opening cut-off. Never an amount - that billing is already inside
+        // the opening balance and showing it again would count it twice - it
+        // only decides which factory's sheet a quiet party is chased on.
+        var mLast = {};
+        (res.lastFactory || []).forEach(function (b) {
+          mLast[String(b.client).trim().toLowerCase()] = b.cc;
+          if (mClients[String(b.client).trim().toLowerCase()]) {
+            mFactories[b.cc] = true;
+          }
         });
 
         var aFactories = Object.keys(mFactories).sort();
@@ -164,7 +192,16 @@ sap.ui.define(
         Object.keys(mClients).forEach(function (sKey) {
           var oClient = mClients[sKey];
           var aOffices = Object.keys(oClient.offices).sort();
-          var bMulti = aOffices.length > 1;
+          // A party with no work this month is chased where they last worked:
+          // first the factories of the months since the opening balance, and
+          // failing that the last factory they ever worked at. Only a party
+          // who has never been billed anywhere belongs to no factory.
+          var aWhere = Object.keys(oClient.offices).length
+            ? aOffices
+            : (Object.keys(oClient.priorByCc).length
+              ? Object.keys(oClient.priorByCc).sort()
+              : (mLast[sKey] ? [mLast[sKey]] : []));
+          var bMulti = aWhere.length > 1;
           var oBal = mBalance[sKey] || {};
           var od = money(oBal.od);
           var cash = money(oBal.paid);
@@ -183,8 +220,10 @@ sap.ui.define(
             writtenOff: writtenOff,
             paid: paid,
             total: oClient.current + od - paid,
-            group: bMulti ? ALL_GROUP : aOffices[0],
-            groupOrder: bMulti ? 0 : 1 + aFactories.indexOf(aOffices[0])
+            group: aWhere.length === 0
+              ? OTHER_GROUP : (bMulti ? ALL_GROUP : aWhere[0]),
+            groupOrder: aWhere.length === 0
+              ? OTHER_ORDER : (bMulti ? 0 : 1 + aFactories.indexOf(aWhere[0]))
           };
           // Flattened onto the row under index keys, because a binding path
           // cannot carry a factory name like "Factory 03".

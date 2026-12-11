@@ -115,6 +115,34 @@ sap.ui.define(
         this._loadLedger(sClient, iFromMonth, iFromYear, iToMonth, iToYear);
       },
 
+      // A month in the breakdown opens its own invoice. Every factory is
+      // included, because the ledger does not split its billing by office
+      // either - so the invoice total is the Billed figure on that row.
+      onOpenMonthInvoice: function (oEvent) {
+        var oCtx = oEvent.getSource().getBindingContext("ledgerModel");
+        var oModel = this.getView().getModel("ledgerModel");
+        if (!oCtx || !oModel) {
+          return;
+        }
+        var oRow = oCtx.getObject();
+        var sClient = oModel.getProperty("/client");
+        if (!sClient) {
+          return;
+        }
+        var sData = JSON.stringify({
+          Client: sClient,
+          month: (oRow.month < 10 ? "0" : "") + oRow.month,
+          year: String(oRow.year),
+          machineType: "All",
+          officeType: "All",
+        });
+        // Its own tab, because the invoice's back button leads to Client
+        // Payment rather than here - this way the statement is never lost.
+        // The host comes from where the app is actually running, so this
+        // works on the office machine as well as on localhost.
+        window.open(window.location.href.split("#")[0] + "#/Invoice/" + sData, "_blank");
+      },
+
       _loadLedger: function (sClient, iFromMonth, iFromYear, iMonth, iYear) {
         var that = this;
         sap.ui.core.BusyIndicator.show(0);

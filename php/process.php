@@ -1973,12 +1973,41 @@ function getTagadaSlip() {
          GROUP BY client, cc, year, month"
     );
     $mPrior = [];
+    // Where each party last sent work, cut-off or not. A party who has gone
+    // quiet since their opening balance was struck has no billing left to
+    // show - it is all folded into that opening figure - but they are still
+    // chased at the factory that knows them, so the slip needs to know which
+    // one that is. Kept apart from the billing above precisely because this
+    // reaches back past the cut-off and must never be shown as an amount.
+    $mLastSeen = [];
     while ($row = $result->fetch_assoc()) {
-        $period = (int)$row["year"] * 100 + (int)$row["month"];
-        if ($period >= $selected) {
+        $iYear = (int)$row["year"];
+        $iMonth = (int)$row["month"];
+        $period = $iYear * 100 + $iMonth;
+        $key = strtolower(trim($row["client"]));
+        // A handful of rows carry a nonsense period. They are already too
+        // early to count as billing, and must not win "most recent" either.
+        $bSane = ($iYear >= 2000 && $iYear <= 2100 && $iMonth >= 1 && $iMonth <= 12);
+
+        if ($bSane && $period <= $selected && trim($row["cc"]) !== '') {
+            $billed = (float)$row["billed"];
+            // Two factories in the same final month: the bigger one is the
+            // one that party is associated with.
+            if (!isset($mLastSeen[$key])
+                || $period > $mLastSeen[$key]["period"]
+                || ($period === $mLastSeen[$key]["period"] && $billed > $mLastSeen[$key]["billed"])) {
+                $mLastSeen[$key] = [
+                    "client" => trim($row["client"]),
+                    "cc" => trim($row["cc"]),
+                    "period" => $period,
+                    "billed" => $billed,
+                ];
+            }
+        }
+
+        if (!$bSane || $period >= $selected) {
             continue;
         }
-        $key = strtolower(trim($row["client"]));
         $cutoff = isset($openings[$key]) ? $openings[$key]["cutoff"] : $defaultCutoff;
         if ($period < $cutoff) {
             continue;
@@ -1997,6 +2026,11 @@ function getTagadaSlip() {
         if ($row["billedBefore"] != 0.0) {
             $priorBilling[] = $row;
         }
+    }
+
+    $lastFactory = [];
+    foreach ($mLastSeen as $row) {
+        $lastFactory[] = ["client" => $row["client"], "cc" => $row["cc"]];
     }
 
     // Same figures the Client Ledger shows, so the two can never disagree.
@@ -2021,6 +2055,7 @@ function getTagadaSlip() {
         "year" => $year,
         "billing" => $billing,
         "priorBilling" => $priorBilling,
+        "lastFactory" => $lastFactory,
         "balances" => $balances,
     ]);
 }

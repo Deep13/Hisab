@@ -141,7 +141,10 @@
 							<items>
 								<ColumnListItem>
 									<cells>
-										<Text text="{ledgerModel>label}"/>
+										<!-- Opens that month's invoice in its own tab, so the
+										     statement you were reading stays where it was. -->
+										<Link text="{ledgerModel>label}" press="onOpenMonthInvoice"
+											tooltip="Open the invoice for this month"/>
 										<Text text="{ledgerModel>odText}"/>
 										<Text text="{ledgerModel>billedText}"/>
 										<Text text="{ledgerModel>paidText}"/>
