@@ -556,7 +556,7 @@ CREATE TABLE `daily_khata` (
   KEY `idx_khata_cat` (`direction`,`category`,`entry_date`),
   KEY `idx_khata_parent` (`parent_id`),
   KEY `idx_khata_labour` (`labour`,`entry_date`)
-) ENGINE=InnoDB AUTO_INCREMENT=1152 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=1195 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -1459,7 +1459,7 @@ INSERT INTO `daily_khata` VALUES (924,NULL,'2026-11-03','debit','other',NULL,NUL
 INSERT INTO `daily_khata` VALUES (926,NULL,'2026-11-03','debit','other',NULL,NULL,'Suraj ram',2800.00,'2026-11-03 16:24:20');
 INSERT INTO `daily_khata` VALUES (927,NULL,'2026-11-03','debit','other',NULL,NULL,'Pawan ram',2900.00,'2026-11-03 16:24:37');
 INSERT INTO `daily_khata` VALUES (928,NULL,'2026-11-03','debit','other',NULL,NULL,'V-belt',2300.00,'2026-11-03 16:25:16');
-INSERT INTO `daily_khata` VALUES (929,NULL,'2026-11-05','credit','client_payment','Shivkumar Ram',NULL,'Csce bill',820.00,'2026-11-05 07:10:03');
+INSERT INTO `daily_khata` VALUES (929,NULL,'2026-11-05','credit','other',NULL,NULL,'Csce bill',820.00,'2026-11-05 07:10:03');
 INSERT INTO `daily_khata` VALUES (930,NULL,'2026-11-03','debit','other',NULL,NULL,'Bullet service',3000.00,'2026-11-05 15:08:04');
 INSERT INTO `daily_khata` VALUES (931,NULL,'2026-11-02','debit','tamba',NULL,NULL,'Dulal',1750.00,'2026-11-05 15:10:06');
 INSERT INTO `daily_khata` VALUES (932,NULL,'2026-11-04','debit','mobil',NULL,NULL,'Mota mobil',130.00,'2026-11-05 15:11:23');
@@ -1679,6 +1679,49 @@ INSERT INTO `daily_khata` VALUES (1148,NULL,'2026-12-07','debit','other',NULL,NU
 INSERT INTO `daily_khata` VALUES (1149,NULL,'2026-12-07','debit','other',NULL,NULL,'F4 greace',250.00,'2026-12-07 16:23:41');
 INSERT INTO `daily_khata` VALUES (1150,NULL,'2026-12-07','debit','other',NULL,NULL,'Bablu da',100.00,'2026-12-07 16:23:58');
 INSERT INTO `daily_khata` VALUES (1151,NULL,'2026-12-07','debit','other',NULL,NULL,'Kati',50.00,'2026-12-07 16:24:15');
+INSERT INTO `daily_khata` VALUES (1152,NULL,'2026-12-08','credit','client_payment','Jaylal',NULL,'Cash',400.00,'2026-12-08 16:20:58');
+INSERT INTO `daily_khata` VALUES (1153,NULL,'2026-12-08','credit','client_payment','Govinda',NULL,'Cash',5980.00,'2026-12-08 16:23:08');
+INSERT INTO `daily_khata` VALUES (1154,NULL,'2026-12-08','debit','other',NULL,NULL,'News pepar',160.00,'2026-12-08 16:24:13');
+INSERT INTO `daily_khata` VALUES (1155,NULL,'2026-12-08','debit','other',NULL,NULL,'Nasta',60.00,'2026-12-08 16:24:29');
+INSERT INTO `daily_khata` VALUES (1156,NULL,'2026-12-09','credit','client_payment','Shahansha Bhai',NULL,'Cash',24400.00,'2026-12-10 03:35:01');
+INSERT INTO `daily_khata` VALUES (1157,1156,'2026-12-09','writeoff','client_writeoff','Shahansha Bhai',NULL,'Cash',76.00,'2026-12-10 03:35:01');
+INSERT INTO `daily_khata` VALUES (1158,NULL,'2026-12-09','credit','client_payment','Rajesh ram F4',NULL,'Cash',400.00,'2026-12-10 03:35:23');
+INSERT INTO `daily_khata` VALUES (1159,NULL,'2026-12-09','credit','client_payment','Nahed Bhai',NULL,'Cash',10000.00,'2026-12-10 03:35:46');
+INSERT INTO `daily_khata` VALUES (1160,NULL,'2026-12-09','credit','client_payment','Abhinash Ram',NULL,'Upi rk',3100.00,'2026-12-10 03:36:24');
+INSERT INTO `daily_khata` VALUES (1161,1160,'2026-12-09','writeoff','client_writeoff','Abhinash Ram',NULL,'Upi rk',39.00,'2026-12-10 03:36:24');
+INSERT INTO `daily_khata` VALUES (1162,NULL,'2026-12-09','credit','client_payment','Pramod Mukesh',NULL,'Cash',5500.00,'2026-12-10 03:37:16');
+INSERT INTO `daily_khata` VALUES (1163,NULL,'2026-12-09','credit','client_payment','Akbar s',NULL,'Upi',19000.00,'2026-12-10 03:38:46');
+INSERT INTO `daily_khata` VALUES (1164,NULL,'2026-12-09','credit','client_payment','Akbar s',NULL,'Upi',3000.00,'2026-12-10 03:39:10');
+INSERT INTO `daily_khata` VALUES (1165,NULL,'2026-12-09','debit','other',NULL,NULL,'Electric bill',24200.00,'2026-12-10 03:42:08');
+INSERT INTO `daily_khata` VALUES (1166,NULL,'2026-12-09','debit','other',NULL,NULL,'Tiles home',700.00,'2026-12-10 03:44:38');
+INSERT INTO `daily_khata` VALUES (1167,NULL,'2026-12-09','debit','other',NULL,NULL,'Ticket train',6000.00,'2026-12-10 03:45:02');
+INSERT INTO `daily_khata` VALUES (1168,NULL,'2026-12-09','debit','other',NULL,NULL,'Electric bill',370.00,'2026-12-10 03:45:39');
+INSERT INTO `daily_khata` VALUES (1169,NULL,'2026-12-09','debit','other',NULL,NULL,'Wifi recharge',600.00,'2026-12-10 03:46:07');
+INSERT INTO `daily_khata` VALUES (1170,NULL,'2026-12-09','debit','other',NULL,NULL,'Bablu da court',100.00,'2026-12-10 03:46:30');
+INSERT INTO `daily_khata` VALUES (1171,NULL,'2026-12-09','debit','tamba',NULL,NULL,'F4',510.00,'2026-12-10 03:46:56');
+INSERT INTO `daily_khata` VALUES (1172,NULL,'2026-12-09','debit','other',NULL,NULL,'Buff bhussi saaf f3',2100.00,'2026-12-10 03:47:23');
+INSERT INTO `daily_khata` VALUES (1173,NULL,'2026-12-09','debit','other',NULL,NULL,'Greace f4',240.00,'2026-12-10 03:48:15');
+INSERT INTO `daily_khata` VALUES (1174,NULL,'2026-12-10','debit','other',NULL,NULL,'Scooty repair',900.00,'2026-12-10 16:07:09');
+INSERT INTO `daily_khata` VALUES (1175,NULL,'2026-12-10','debit','other',NULL,NULL,'Ranjan+greace',250.00,'2026-12-10 16:07:38');
+INSERT INTO `daily_khata` VALUES (1176,NULL,'2026-12-10','debit','labour_payment',NULL,'Sunil buff f4','Adv',100.00,'2026-12-10 16:08:01');
+INSERT INTO `daily_khata` VALUES (1177,NULL,'2026-12-10','debit','other',NULL,NULL,'Camera recharge',100.00,'2026-12-10 16:08:26');
+INSERT INTO `daily_khata` VALUES (1178,NULL,'2026-12-10','debit','other',NULL,NULL,'Motton',200.00,'2026-12-10 16:09:02');
+INSERT INTO `daily_khata` VALUES (1179,NULL,'2026-12-10','debit','other',NULL,NULL,'Train ticket',550.00,'2026-12-10 16:09:26');
+INSERT INTO `daily_khata` VALUES (1180,NULL,'2026-12-10','debit','other',NULL,NULL,'Chowaga',610.00,'2026-12-10 16:09:47');
+INSERT INTO `daily_khata` VALUES (1181,NULL,'2026-12-10','debit','other',NULL,NULL,'Chowaga',730.00,'2026-12-10 16:10:15');
+INSERT INTO `daily_khata` VALUES (1182,NULL,'2026-12-10','debit','other',NULL,NULL,'Chowaga',300.00,'2026-12-10 16:10:35');
+INSERT INTO `daily_khata` VALUES (1183,NULL,'2026-12-10','debit','other',NULL,NULL,'Net recharge',600.00,'2026-12-10 16:11:08');
+INSERT INTO `daily_khata` VALUES (1184,NULL,'2026-12-10','debit','other',NULL,NULL,'Chowaga',1500.00,'2026-12-10 16:11:30');
+INSERT INTO `daily_khata` VALUES (1185,NULL,'2026-12-10','debit','other',NULL,NULL,'Plumber',2000.00,'2026-12-10 16:11:54');
+INSERT INTO `daily_khata` VALUES (1186,NULL,'2026-12-10','debit','other',NULL,NULL,'Camera recharge',100.00,'2026-12-10 16:12:26');
+INSERT INTO `daily_khata` VALUES (1187,NULL,'2026-12-10','debit','other',NULL,NULL,'Mithalesh cloth',1500.00,'2026-12-10 16:12:48');
+INSERT INTO `daily_khata` VALUES (1188,NULL,'2026-12-10','debit','other',NULL,NULL,'Train ticket',1250.00,'2026-12-10 16:13:59');
+INSERT INTO `daily_khata` VALUES (1189,NULL,'2026-12-10','debit','other',NULL,NULL,'Chowaga baby',1700.00,'2026-12-10 16:14:22');
+INSERT INTO `daily_khata` VALUES (1190,NULL,'2026-12-10','debit','churi',NULL,NULL,'Piyush',10000.00,'2026-12-10 16:15:08');
+INSERT INTO `daily_khata` VALUES (1191,NULL,'2026-12-10','debit','labour_payment',NULL,'Rameshwar Ram [Buff]','Khoraki',500.00,'2026-12-10 16:17:11');
+INSERT INTO `daily_khata` VALUES (1192,NULL,'2026-12-10','debit','other',NULL,NULL,'Dhol nut',150.00,'2026-12-10 16:19:20');
+INSERT INTO `daily_khata` VALUES (1193,NULL,'2026-12-10','debit','other',NULL,NULL,'Rk affidaviti+mobile',2700.00,'2026-12-10 16:21:53');
+INSERT INTO `daily_khata` VALUES (1194,NULL,'2026-12-10','credit','client_payment','Mustak',NULL,'Upi',700.00,'2026-12-10 16:23:42');
 /*!40000 ALTER TABLE `daily_khata` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -2850,6 +2893,10 @@ INSERT INTO `service` VALUES ('2026-12-07 16:21:55','Factory 04','Milling1','Mil
 INSERT INTO `service` VALUES ('2026-12-07 16:22:51','Factory 04','shaving 3','Shaving','2026-12-07','Dhalai slender',5000);
 INSERT INTO `service` VALUES ('2026-12-07 16:25:02','Factory 03','Softening 1','Softening','2026-12-07','Dhakana rabar',350);
 INSERT INTO `service` VALUES ('2026-12-07 16:25:34','Factory 04','Softening1','Softening','2026-12-07','Dhakana rabar',350);
+INSERT INTO `service` VALUES ('2026-12-10 03:43:14','Factory 04','Buffing2','Buffing','2026-12-09','Bearing chenge mistri charge',1000);
+INSERT INTO `service` VALUES ('2026-12-10 03:44:07','Factory 04','Milling1','Milling','2026-12-09','Counter sefting rod leth',700);
+INSERT INTO `service` VALUES ('2026-12-10 03:49:19','Factory 04','shaving 3','Shaving','2026-12-09','Nat waser',70);
+INSERT INTO `service` VALUES ('2026-12-10 16:18:05','Factory 03','Softening 1','Softening','2026-12-10','V belt',1000);
 /*!40000 ALTER TABLE `service` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -70319,7 +70366,7 @@ INSERT INTO `transaction` VALUES ('2026-10-21 05:22:01','17/10/2026','Akbar s','
 INSERT INTO `transaction` VALUES ('2026-10-21 05:22:09','17/10/2026','Govinda ','Factory 03',100,600,'',5,'Softening',NULL,NULL,10,2026);
 INSERT INTO `transaction` VALUES ('2026-10-21 05:22:22','18/10/2026','Vinay Ram','Factory 03',100,900,'',8,'Softening',NULL,NULL,10,2026);
 INSERT INTO `transaction` VALUES ('2026-10-21 05:22:34','18/10/2026','lalba ','Factory 03',100,700,'',6,'Softening',NULL,NULL,10,2026);
-INSERT INTO `transaction` VALUES ('2026-10-21 05:42:42','13/10/2026','Ganesh ram','Factory 03',20,2000,'Mahesh buff',100,'Buffing',NULL,NULL,10,2026);
+INSERT INTO `transaction` VALUES ('2026-10-21 05:42:42','13/10/2026','Ganesh ram','Factory 03',20,200,'Mahesh buff',10,'Buffing',NULL,NULL,10,2026);
 INSERT INTO `transaction` VALUES ('2026-10-21 05:42:58','14/10/2026','Pradip Natu','Factory 03',7,721,'Mahesh buff',103,'Buffing',NULL,NULL,10,2026);
 INSERT INTO `transaction` VALUES ('2026-10-21 05:43:04','14/10/2026','Pradip Natu','Factory 03',4,136,'Mahesh buff',34,'Buffing',NULL,NULL,10,2026);
 INSERT INTO `transaction` VALUES ('2026-10-21 05:43:23','17/10/2026','Ramesh Rai','Factory 03',15,1215,'Mahesh buff',81,'Buffing',NULL,NULL,10,2026);
@@ -71533,6 +71580,28 @@ INSERT INTO `transaction` VALUES ('2026-12-08 08:00:34','07/12/2026','Govinda','
 INSERT INTO `transaction` VALUES ('2026-12-08 08:01:10','06/12/2026','Govinda','Factory 03',4,772,'Sunil buff f4',193,'Buffing',NULL,NULL,12,2026);
 INSERT INTO `transaction` VALUES ('2026-12-08 08:01:15','06/12/2026','Govinda','Factory 03',7,112,'Sunil buff f4',16,'Buffing',NULL,NULL,12,2026);
 INSERT INTO `transaction` VALUES ('2026-12-08 08:01:38','07/12/2026','Govinda','Factory 03',100,600,'',5,'Softening',NULL,NULL,12,2026);
+INSERT INTO `transaction` VALUES ('2026-12-08 13:16:27','06/12/2026','Istiyaque','Factory 03',6,1776,'Mahesh buff',296,'Buffing',NULL,NULL,12,2026);
+INSERT INTO `transaction` VALUES ('2026-12-08 13:17:48','07/12/2026','Govinda','Factory 03',7,210,'Mahesh buff',30,'Buffing',NULL,NULL,12,2026);
+INSERT INTO `transaction` VALUES ('2026-12-08 13:18:11','05/12/2026','Istiyaque','Factory 03',6,1290,'Mahesh buff',215,'Buffing',NULL,NULL,12,2026);
+INSERT INTO `transaction` VALUES ('2026-12-08 13:19:37','05/12/2026','Pramod Mukesh','Factory 03',100,400,'',4,'Milling',NULL,NULL,12,2026);
+INSERT INTO `transaction` VALUES ('2026-12-08 13:19:48','05/12/2026','Shahansha Bhai','Factory 03',100,650,'',6.5,'Milling',NULL,NULL,12,2026);
+INSERT INTO `transaction` VALUES ('2026-12-08 13:19:59','05/12/2026','Pramod Mukesh','Factory 03',100,300,'',3,'Milling',NULL,NULL,12,2026);
+INSERT INTO `transaction` VALUES ('2026-12-08 13:20:06','05/12/2026','Pramod Mukesh','Factory 03',100,550,'',5.5,'Milling',NULL,NULL,12,2026);
+INSERT INTO `transaction` VALUES ('2026-12-08 13:20:18','06/12/2026','Pramod Mukesh','Factory 03',100,400,'',4,'Milling',NULL,NULL,12,2026);
+INSERT INTO `transaction` VALUES ('2026-12-08 13:20:26','06/12/2026','Pramod Mukesh','Factory 03',100,400,'',4,'Milling',NULL,NULL,12,2026);
+INSERT INTO `transaction` VALUES ('2026-12-08 13:20:51','07/12/2026','Sunil Cash','Factory 03',100,450,'',4.5,'Milling',NULL,NULL,12,2026);
+INSERT INTO `transaction` VALUES ('2026-12-08 13:21:01','07/12/2026','Pramod Mukesh','Factory 03',100,750,'',7.5,'Milling',NULL,NULL,12,2026);
+INSERT INTO `transaction` VALUES ('2026-12-08 13:25:16','07/12/2026','Roushan jk3','Factory 03',8,1536,'Sanjit Ram',192,'Shaving',NULL,NULL,12,2026);
+INSERT INTO `transaction` VALUES ('2026-12-08 13:25:31','07/12/2026','Shahansha Bhai','Factory 03',6,1380,'Sanjit Ram',230,'Shaving',NULL,NULL,12,2026);
+INSERT INTO `transaction` VALUES ('2026-12-08 13:27:30','06/12/2026','Roushan jk3','Factory 03',10,400,'Rameshwar Ram',40,'Shaving',NULL,NULL,12,2026);
+INSERT INTO `transaction` VALUES ('2026-12-08 13:27:43','07/12/2026','Shahansha Bhai','Factory 03',6,840,'Rameshwar Ram',140,'Shaving',NULL,NULL,12,2026);
+INSERT INTO `transaction` VALUES ('2026-12-08 13:28:20','06/12/2026','Roushan jk3','Factory 03',10,300,'Gajendra Ram',30,'Shaving',NULL,NULL,12,2026);
+INSERT INTO `transaction` VALUES ('2026-12-08 13:28:27','06/12/2026','Roushan jk3','Factory 03',8,800,'Gajendra Ram',100,'Shaving',NULL,NULL,12,2026);
+INSERT INTO `transaction` VALUES ('2026-12-08 13:28:34','06/12/2026','Roushan jk3','Factory 03',8,880,'Gajendra Ram',110,'Shaving',NULL,NULL,12,2026);
+INSERT INTO `transaction` VALUES ('2026-12-08 13:28:54','07/12/2026','Shahansha Bhai','Factory 03',6,600,'Gajendra Ram',100,'Shaving',NULL,NULL,12,2026);
+INSERT INTO `transaction` VALUES ('2026-12-08 17:19:31','07/12/2026','Pramod Mukesh','Factory 03',100,400,'',4,'Milling',NULL,NULL,12,2026);
+INSERT INTO `transaction` VALUES ('2026-12-08 17:19:39','06/12/2026','Pramod Mukesh','Factory 03',100,400,'',4,'Milling',NULL,NULL,12,2026);
+INSERT INTO `transaction` VALUES ('2026-12-08 17:19:48','08/12/2026','Pramod Mukesh','Factory 03',100,700,'',7,'Milling',NULL,NULL,12,2026);
 /*!40000 ALTER TABLE `transaction` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -71617,4 +71686,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2026-12-08 14:14:12
+-- Dump completed on 2026-12-12 18:56:52
